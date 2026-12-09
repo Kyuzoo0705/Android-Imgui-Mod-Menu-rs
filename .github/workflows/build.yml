@@ -36,9 +36,14 @@ jobs:
           KITTYMEMORY_PATH: ${{ runner.temp }}/KittyMemory
         run: cargo ndk -t arm64-v8a -o out build --release
 
-      - name: Upload .so
+      - name: Build APK
+        run: android/build-apk.sh out/arm64-v8a/libmenu.so menu-demo.apk
+
+      - name: Upload .so and APK
         uses: actions/upload-artifact@v4
         with:
           name: menu
-          path: out/
+          path: |
+            out/
+            menu-demo.apk
           if-no-files-found: error
