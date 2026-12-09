@@ -20,7 +20,8 @@ mkdir -p build/classes build/lib/arm64-v8a
 
 javac -Xlint:-options -classpath "$JAR" -source 8 -target 8 \
     -d build/classes app/src/main/java/com/klarex/menudemo/MainActivity.java
-"$BT/d8" --lib "$JAR" --min-api 21 --output build build/classes
+jar cf build/classes.jar -C build/classes .
+"$BT/d8" --lib "$JAR" --min-api 21 --output build build/classes.jar
 cp "$SO" build/lib/arm64-v8a/libmenu.so
 
 "$BT/aapt2" link -o build/base.apk --manifest AndroidManifest.xml -I "$JAR" \
