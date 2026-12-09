@@ -24,7 +24,16 @@ jobs:
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
+      # kittymemory-rs clones KittyMemory HEAD, which broke its wrapper API;
+      # pin the last compatible commit (de8ad36, 2026-08-03).
+      - name: Pin KittyMemory
+        run: |
+          git clone -q https://github.com/MJx0/KittyMemory "$RUNNER_TEMP/KittyMemory"
+          git -C "$RUNNER_TEMP/KittyMemory" checkout -q de8ad364d0b1db25fc1b7645ff034e6a977ed1ef
+
       - name: Build
+        env:
+          KITTYMEMORY_PATH: ${{ runner.temp }}/KittyMemory
         run: cargo ndk -t arm64-v8a -t armeabi-v7a -o out build --release
 
       - name: Upload .so
