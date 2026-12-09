@@ -1,0 +1,30 @@
+diff --git a/KittyMemory/KittyMemory.hpp b/KittyMemory/KittyMemory.hpp
+index 13d442a..8e8abfa 100755
+--- a/KittyMemory/KittyMemory.hpp
++++ b/KittyMemory/KittyMemory.hpp
+@@ -4,6 +4,7 @@
+ #include <cstdio>
+ #include <string>
+ #include <unistd.h>
++#include <fcntl.h>
+ #include <sys/mman.h>
+ #include <regex.h>
+ #include <vector>
+@@ -100,7 +101,16 @@ namespace KittyMemory
+          */
+         inline bool isValidELF() const
+         {
+-            return isValid() && length > 4 && memcmp((const void *)startAddress, "\177ELF", 4) == 0;
++            if (!isValid() || !readable || length <= 4)
++                return false;
++            // The maps snapshot can go stale (e.g. ART remaps its memfd JIT
++            // cache), so read via /proc/self/mem: an unmapped page returns
++            // EIO instead of crashing.
++            static const int memFd = open("/proc/self/mem", O_RDONLY | O_CLOEXEC);
++            char magic[4] = {};
++            return memFd >= 0 &&
++                   pread(memFd, magic, sizeof(magic), (off_t)startAddress) == (ssize_t)sizeof(magic) &&
++                   memcmp(magic, "\177ELF", sizeof(magic)) == 0;
+         }
+ 
+         /**

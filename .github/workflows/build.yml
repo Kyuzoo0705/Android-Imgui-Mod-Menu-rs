@@ -30,12 +30,11 @@ jobs:
         run: |
           git clone -q https://github.com/MJx0/KittyMemory "$RUNNER_TEMP/KittyMemory"
           git -C "$RUNNER_TEMP/KittyMemory" checkout -q de8ad364d0b1db25fc1b7645ff034e6a977ed1ef
+          git -C "$RUNNER_TEMP/KittyMemory" apply "$GITHUB_WORKSPACE/patches/kittymemory-elf-read.patch"
 
       - name: Build
         env:
           KITTYMEMORY_PATH: ${{ runner.temp }}/KittyMemory
-          CARGO_PROFILE_RELEASE_STRIP: "false"
-          CARGO_PROFILE_RELEASE_DEBUG: "1"
         run: cargo ndk -t arm64-v8a -o out build --release
 
       - name: Build APK
